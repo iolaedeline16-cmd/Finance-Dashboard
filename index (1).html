@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personal Finance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F6;--surface:#FFF;--surface2:#F5F7FA;--line:#DCE3EB;--ink:#14202E;--muted:#5D6D80;--accent:#1F7AC4;--accent-ink:#FFF;--ok:#1E9E6A;--warn:#C9831A;--bad:#D8435A;--track:#E3E9F0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1823;--surface:#152433;--surface2:#1B2D3F;--line:#26394D;--ink:#E9EFF5;--muted:#8EA1B5;--accent:#4DA3E8;--accent-ink:#06121D;--ok:#3CC48D;--warn:#EBA94A;--bad:#F0627A;--track:#223446;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1823;--surface:#152433;--surface2:#1B2D3F;--line:#26394D;--ink:#E9EFF5;--muted:#8EA1B5;--accent:#4DA3E8;--accent-ink:#06121D;--ok:#3CC48D;--warn:#EBA94A;--bad:#F0627A;--track:#223446;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+h2{margin:0 0 14px;font-size:16px;font-weight:700}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:14px;overflow-x:auto;max-width:100%}
+nav button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card+.card{margin-top:16px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+.remaining .lbl{color:var(--muted);font-weight:600}
+.remaining .big{font-size:clamp(40px,8vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:6px 0 2px}
+.stats{display:grid;gap:12px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.stat span:first-child{color:var(--muted);font-weight:600}
+.stat b{font-size:20px;font-weight:700}
+.in{color:var(--ok)}.out{color:var(--bad)}
+.gauge{position:relative;height:16px;background:var(--track);border-radius:99px;margin:14px 0 8px}
+.gauge .fill{height:100%;border-radius:99px;background:var(--ok);width:0;transition:width .5s ease,background .3s}
+.gauge i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.35;border-radius:2px}
+.gmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:600}
+.cats{display:grid;gap:0}
+.cat{padding:16px 0;border-bottom:1px solid var(--line)}
+.cat:first-child{padding-top:0}
+.cat .row{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.cat .sub{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;font-weight:600;margin:2px 0 8px}
+.cat .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.cat .bar b{display:block;height:100%;border-radius:99px}
+.cat .bal{font-size:13px;font-weight:700;margin-top:6px}
+.note{color:var(--muted);font-size:13px;margin:14px 0 0}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;padding:10px 18px;border-radius:12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.warn{background:transparent;color:var(--warn);border-color:var(--warn)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+form{display:grid;gap:16px;max-width:520px}
+.field{display:grid;gap:6px}
+label,.flabel{font-weight:600;font-size:14px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,select:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg label{margin:0;text-align:center;padding:9px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:700}
+.seg input:checked+label{background:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.filters .field{min-width:150px;flex:1;max-width:220px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:12px 14px;background:var(--surface2);border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface2)}
+tbody tr.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+td.amt{text-align:right;font-weight:700}th.amt{text-align:right}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--surface2);border:1px solid var(--line)}
+.tag.Income{color:var(--ok);border-color:var(--ok)}.tag.Expense{color:var(--bad);border-color:var(--bad)}
+.rowact{margin-top:16px}
+.status{margin:0;color:var(--muted);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:24px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(5,12,20,.6)}
+dialog form{max-width:none}
+dialog .actions{justify-content:flex-end;margin-top:4px}
+dialog p{margin:0 0 18px;color:var(--muted);white-space:pre-line}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--bad);color:#fff}
+@media (max-width:720px){.hero{grid-template-columns:1fr}.wrap{padding:20px 14px 50px}h1{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Personal Finance Dashboard</h1>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="dash" aria-selected="true">Dashboard</button>
+      <button role="tab" data-tab="add" aria-selected="false">Add Transaction</button>
+      <button role="tab" data-tab="view" aria-selected="false">View Transactions</button>
+      <button role="tab" data-tab="budget" aria-selected="false">Budget Settings</button>
+    </nav>
+  </header>
+
+  <section id="dash" class="panel on">
+    <div class="hero">
+      <div class="card remaining">
+        <div class="lbl">Remaining this month</div>
+        <div class="big num" id="remaining">Rp0</div>
+        <div class="gauge" aria-hidden="true"><div class="fill" id="fill"></div><i style="left:75%"></i></div>
+        <div class="gmeta"><span id="usedLbl">Overall budget used: 0.0%</span><span id="budgetLbl">of Rp0</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Income this month</span><b class="num in" id="income">Rp0</b></div>
+        <div class="stat"><span>Expenses this month</span><b class="num out" id="expense">Rp0</b></div>
+        <div class="actions"><button class="btn primary" id="refresh" style="flex:1">Refresh Dashboard</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Category spending for this month</h2>
+      <div class="cats" id="cats"></div>
+      <p class="note">Resetting spending progress never deletes transaction history.</p>
+    </div>
+  </section>
+
+  <section id="add" class="panel">
+    <div class="card">
+      <h2>Add Transaction</h2>
+      <form id="addForm" novalidate>
+        <div class="field"><label for="amount">Amount (Rp)</label><input id="amount" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+        <div class="field"><span class="flabel">Type</span>
+          <div class="seg">
+            <input type="radio" name="type" id="tIn" value="Income"><label for="tIn">Income</label>
+            <input type="radio" name="type" id="tEx" value="Expense" checked><label for="tEx">Expense</label>
+          </div>
+        </div>
+        <div class="field"><label for="category">Category</label><input id="category" list="catlist" autocomplete="off" placeholder="Pick one or type a new category"></div>
+        <div class="field"><label for="desc">Description</label><input id="desc" autocomplete="off"></div>
+        <div class="field"><label for="date">Date (YYYY-MM-DD)</label><input id="date" inputmode="numeric" autocomplete="off"></div>
+        <div><button class="btn good" type="submit">Add Transaction</button></div>
+      </form>
+      <datalist id="catlist"></datalist>
+    </div>
+  </section>
+
+  <section id="view" class="panel">
+    <div class="card">
+      <div class="filters">
+        <div class="field"><label for="fMonth">Month</label><select id="fMonth"></select></div>
+        <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
+        <button class="btn primary" id="clear">Clear Filters</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Category</th><th class="amt">Amount</th><th>Description</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="actions rowact">
+        <button class="btn warn" id="editBtn">Edit Selected</button>
+        <button class="btn danger" id="delBtn">Delete Selected</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="budget" class="panel">
+    <div class="card">
+      <h2>Overall Monthly Budget</h2>
+      <form id="budgetForm" novalidate>
+        <div class="field"><label for="budgetInput">Overall Monthly Budget (Rp)</label><input id="budgetInput" inputmode="decimal" autocomplete="off"></div>
+        <div><button class="btn primary" type="submit">Save Overall Budget</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Individual Category Budget</h2>
+      <form id="cbForm" novalidate>
+        <div class="field"><label for="cbCat">Expense category</label><input id="cbCat" list="cbList" autocomplete="off"></div>
+        <div class="field"><label for="cbLimit">Monthly limit (Rp)</label><input id="cbLimit" inputmode="decimal" autocomplete="off"></div>
+        <div class="actions">
+          <button class="btn good" type="submit">Save / Update Category Budget</button>
+          <button class="btn warn" type="button" id="cbReset">Reset Selected Category Spending</button>
+          <button class="btn danger" type="button" id="cbRemove">Remove Selected Category Budget</button>
+        </div>
+        <p class="status" id="cbStatus">Select a category to view or edit its budget.</p>
+      </form>
+      <datalist id="cbList"></datalist>
+    </div>
+  </section>
+</div>
+
+<dialog id="editDlg">
+  <h2>Edit transaction</h2>
+  <form id="editForm" novalidate>
+    <div class="field"><label for="eAmount">Amount</label><input id="eAmount" inputmode="decimal"></div>
+    <div class="field"><label for="eCat">Category</label><input id="eCat" list="catlist"></div>
+    <div class="field"><label for="eDesc">Description</label><input id="eDesc"></div>
+    <div class="field"><label for="eDate">Date (YYYY-MM-DD)</label><input id="eDate"></div>
+    <div class="actions">
+      <button class="btn" type="button" id="eCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg">
+  <h2 id="cTitle"></h2>
+  <p id="cMsg"></p>
+  <div class="actions">
+    <button class="btn" id="cCancel">Cancel</button>
+    <button class="btn danger" id="cOk">Confirm</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KEY_TX="finance_transactions", KEY_SET="finance_settings", KEY_OLD="finance_budget";
+  var tx=[], S={monthly_budget:2000,category_budgets:{},category_reset_at:{},last_reset_month:curMonth()}, selected=null, onOk=null;
+  var $=function(id){return document.getElementById(id)};
+  function p2(n){return String(n).padStart(2,"0")}
+  function curMonth(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)}
+  function today(){var d=new Date();return curMonth()+"-"+p2(d.getDate())}
+  function nowTs(){var d=new Date();return today()+"T"+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  function money(n){return "Rp"+n.toLocaleString("en-US",{maximumFractionDigits:0}).replace(/,/g,".")}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function parseAmount(s){s=String(s).trim();if(!s)return NaN;var n=Number(s);return isFinite(n)?n:NaN}
+  function validDate(s){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+    var p=s.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);
+    return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2];
+  }
+  var tt;
+  function toast(m,err){var t=$("toast");t.textContent=m;t.className="toast show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(function(){t.className="toast"},2800)}
+
+  /* Storage */
+  function load(){
+    try{var t=JSON.parse(localStorage.getItem(KEY_TX)||"[]");if(Array.isArray(t))tx=t}catch(e){tx=[]}
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY_SET)||"null");
+      if(s){
+        var b=parseFloat(s.monthly_budget);if(isFinite(b))S.monthly_budget=b;
+        S.category_budgets=s.category_budgets||{};S.category_reset_at=s.category_reset_at||{};
+        S.last_reset_month=s.last_reset_month||curMonth();
+      }else{var o=parseFloat(localStorage.getItem(KEY_OLD));if(isFinite(o))S.monthly_budget=o}
+    }catch(e){}
+    tx=tx.filter(function(t){return isFinite(parseFloat(t.amount))}).map(function(t){
+      t.id=t.id||uid();
+      if(!t.created_at)t.created_at=validDate(t.date||"")?t.date+"T00:00:00":nowTs();
+      return t;
+    });
+  }
+  function save(){try{localStorage.setItem(KEY_TX,JSON.stringify(tx))}catch(e){}}
+  function saveSettings(){try{localStorage.setItem(KEY_SET,JSON.stringify(S))}catch(e){}}
+  function checkMonthlyReset(){
+    if(S.last_reset_month!==curMonth()){S.last_reset_month=curMonth();S.category_reset_at={};saveSettings()}
+  }
+
+  /* Tabs */
+  var tabs=document.querySelectorAll("nav button");
+  function showTab(n){
+    tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===n)});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id===n)});
+  }
+  tabs.forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab)})});
+
+  /* Dashboard */
+  function monthTx(){var m=curMonth();return tx.filter(function(t){return (t.date||"").indexOf(m)===0})}
+  function catSpent(cat){
+    var reset=S.category_reset_at[cat],total=0;
+    monthTx().forEach(function(t){
+      if(t.type!=="Expense"||t.category!==cat)return;
+      if(reset&&t.created_at&&t.created_at<reset)return;
+      total+=parseFloat(t.amount)||0;
+    });
+    return total;
+  }
+  function colorFor(p){return p>=100?"var(--bad)":p>=75?"var(--warn)":"var(--ok)"}
+  function showSummary(){
+    var inc=0,exp=0,cats={};
+    monthTx().forEach(function(t){
+      var a=parseFloat(t.amount)||0;
+      if(t.type==="Income")inc+=a;
+      else if(t.type==="Expense"){exp+=a;cats[t.category]=1}
+    });
+    var rem=S.monthly_budget-exp;
+    $("income").textContent=money(inc);$("expense").textContent=money(exp);
+    var r=$("remaining");r.textContent=money(rem);r.style.color=rem<0?"var(--bad)":"var(--ink)";
+    var used=S.monthly_budget<=0?0:(exp/S.monthly_budget)*100;
+    var f=$("fill");f.style.width=Math.min(Math.max(used,0),100)+"%";f.style.background=colorFor(used);
+    $("usedLbl").textContent="Overall budget used: "+used.toFixed(1)+"%";
+    $("budgetLbl").textContent="of "+money(S.monthly_budget);
+
+    Object.keys(S.category_budgets).forEach(function(c){cats[c]=1});
+    var list=Object.keys(cats).sort(),box=$("cats");
+    if(!list.length){box.innerHTML='<div class="empty">No expense categories yet.</div>';return}
+    box.innerHTML=list.map(function(c){
+      var spent=catSpent(c),lim=S.category_budgets[c];
+      if(lim===undefined)return '<div class="cat"><div class="row"><span>'+esc(c)+'</span></div><div class="sub"><span class="num">Spent: '+money(spent)+'  |  No category limit set</span></div></div>';
+      var pct=lim>0?spent/lim*100:0,col=colorFor(pct),left=lim-spent;
+      return '<div class="cat"><div class="row"><span>'+esc(c)+'</span><span class="num" style="color:'+col+'">'+pct.toFixed(1)+'%</span></div>'+
+        '<div class="sub"><span class="num">Spent: '+money(spent)+' / '+money(lim)+'</span></div>'+
+        '<div class="bar"><b style="width:'+Math.min(Math.max(pct,0),100)+'%;background:'+col+'"></b></div>'+
+        '<div class="bal num" style="color:'+col+'">'+(left>=0?"Remaining: "+money(left):"Over budget by: "+money(Math.abs(left)))+'</div></div>';
+    }).join("");
+  }
+
+  /* Filters + table */
+  function fillSelect(sel,values){
+    var cur=sel.value,all=["All"].concat(values);
+    sel.innerHTML=all.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("");
+    sel.value=all.indexOf(cur)>-1?cur:"All";
+  }
+  function opts(arr){return arr.map(function(c){return '<option value="'+esc(c)+'">'}).join("")}
+  function refreshFilters(){
+    var months={},cats={};
+    tx.forEach(function(t){if(t.date)months[t.date.slice(0,7)]=1;if(t.category)cats[t.category]=1});
+    fillSelect($("fMonth"),Object.keys(months).sort().reverse());
+    fillSelect($("fCat"),Object.keys(cats).sort());
+    var all=Object.keys(cats);Object.keys(S.category_budgets).forEach(function(c){if(!cats[c])all.push(c)});
+    $("catlist").innerHTML=opts(all.sort());
+  }
+  function applyFilters(){
+    var m=$("fMonth").value,c=$("fCat").value;
+    var rows=tx.filter(function(t){return (m==="All"||t.date.indexOf(m)===0)&&(c==="All"||t.category===c)});
+    if(selected&&!rows.some(function(t){return t.id===selected}))selected=null;
+    var b=$("rows");
+    if(!rows.length){b.innerHTML='<tr><td colspan="5" class="empty">No transactions to show. Add one from the Add Transaction tab.</td></tr>';return}
+    b.innerHTML=rows.map(function(t){
+      return '<tr data-id="'+t.id+'" class="'+(t.id===selected?"sel":"")+'"><td class="num">'+esc(t.date)+'</td><td><span class="tag '+esc(t.type)+'">'+esc(t.type)+'</span></td><td>'+esc(t.category)+'</td><td class="amt num '+(t.type==="Income"?"in":"")+'">'+money(parseFloat(t.amount)||0)+'</td><td>'+esc(t.description)+'</td></tr>';
+    }).join("");
+  }
+  $("rows").addEventListener("click",function(e){
+    var tr=e.target.closest("tr[data-id]");if(!tr)return;selected=tr.dataset.id;
+    document.querySelectorAll("#rows tr").forEach(function(r){r.classList.toggle("sel",r===tr)});
+  });
+  $("fMonth").addEventListener("change",applyFilters);
+  $("fCat").addEventListener("change",applyFilters);
+  $("clear").addEventListener("click",function(){$("fMonth").value="All";$("fCat").value="All";applyFilters()});
+
+  /* Category budget choices */
+  function refreshCbChoices(){
+    var set={};
+    tx.forEach(function(t){if(t.type==="Expense"&&t.category)set[t.category]=1});
+    Object.keys(S.category_budgets).forEach(function(c){set[c]=1});
+    var cats=Object.keys(set).sort();
+    $("cbList").innerHTML=opts(cats);
+    var cur=$("cbCat").value.trim();
+    if(cats.indexOf(cur)<0)$("cbCat").value=cats[0]||"";
+    loadCb();
+  }
+  function loadCb(){
+    var c=$("cbCat").value.trim();$("cbLimit").value="";
+    var st=$("cbStatus");
+    if(c&&S.category_budgets[c]!==undefined){$("cbLimit").value=S.category_budgets[c];st.textContent="Existing monthly limit for "+c+": "+money(S.category_budgets[c])}
+    else if(c)st.textContent="No budget has been set for "+c+" yet.";
+    else st.textContent="Add an expense transaction first, then select its category here.";
+  }
+  $("cbCat").addEventListener("input",loadCb);
+
+  function update(){checkMonthlyReset();showSummary();refreshFilters();applyFilters();refreshCbChoices()}
+  $("refresh").addEventListener("click",update);
+
+  /* Confirm dialog */
+  function ask(title,msg,label,fn){$("cTitle").textContent=title;$("cMsg").textContent=msg;$("cOk").textContent=label;onOk=fn;$("confirmDlg").showModal()}
+  $("cCancel").addEventListener("click",function(){onOk=null;$("confirmDlg").close()});
+  $("cOk").addEventListener("click",function(){var f=onOk;onOk=null;$("confirmDlg").close();if(f)f()});
+
+  /* Add */
+  $("addForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var amount=parseAmount($("amount").value),category=$("category").value.trim(),desc=$("desc").value.trim(),date=$("date").value.trim();
+    if(isNaN(amount)||!validDate(date)){toast("Enter a valid positive amount and date (YYYY-MM-DD).",true);return}
+    if(amount<=0){toast("Amount must be greater than zero.",true);return}
+    if(!category||!desc){toast("Category and description are required.",true);return}
+    tx.push({id:uid(),date:date,type:document.querySelector('input[name="type"]:checked').value,category:category,amount:String(amount),description:desc,created_at:nowTs()});
+    save();update();
+    $("amount").value="";$("category").value="";$("desc").value="";$("date").value=today();
+    toast("Transaction added.");
+  });
+
+  /* Edit / delete */
+  function selectedIndex(){
+    var i=selected?tx.findIndex(function(t){return t.id===selected}):-1;
+    if(i<0)toast("Please select a transaction first.");
+    return i;
+  }
+  $("editBtn").addEventListener("click",function(){
+    var i=selectedIndex();if(i<0)return;var t=tx[i];
+    $("eAmount").value=t.amount;$("eCat").value=t.category;$("eDesc").value=t.description;$("eDate").value=t.date;
+    $("editDlg").showModal();
+  });
+  $("eCancel").addEventListener("click",function(){$("editDlg").close()});
+  $("editForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var i=selectedIndex();if(i<0){$("editDlg").close();return}
+    var a=parseAmount($("eAmount").value),c=$("eCat").value.trim(),d=$("eDesc").value.trim(),dt=$("eDate").value.trim();
+    if(isNaN(a)||a<=0||!c||!d||!validDate(dt)){toast("Enter a positive amount, a category, a description, and a valid date.",true);return}
+    var t=tx[i];
+    tx[i]={id:t.id,date:dt,type:t.type,category:c,amount:String(a),description:d,created_at:t.created_at||nowTs()};
+    save();update();$("editDlg").close();toast("Transaction updated.");
+  });
+  $("delBtn").addEventListener("click",function(){
+    if(selectedIndex()<0)return;
+    ask("Delete transaction","Delete the selected transaction? This can’t be undone.","Delete",function(){
+      var i=selectedIndex();if(i<0)return;
+      tx.splice(i,1);selected=null;save();update();toast("Transaction deleted.");
+    });
+  });
+
+  /* Budgets */
+  $("budgetForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var b=parseAmount($("budgetInput").value);
+    if(isNaN(b)||b<=0){toast("Enter a valid budget amount greater than zero.",true);return}
+    S.monthly_budget=b;saveSettings();update();
+    toast("Overall monthly budget set to "+money(b)+".");
+  });
+  $("cbForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var c=$("cbCat").value.trim();
+    if(!c){toast("Select or enter an expense category first.",true);return}
+    var a=parseAmount($("cbLimit").value);
+    if(isNaN(a)||a<=0){toast("Enter a valid category budget greater than zero.",true);return}
+    S.category_budgets[c]=a;saveSettings();update();
+    $("cbStatus").textContent="Monthly limit saved for "+c+": "+money(a);
+    toast("Monthly budget for "+c+" set to "+money(a)+".");
+  });
+  $("cbReset").addEventListener("click",function(){
+    var c=$("cbCat").value.trim();
+    if(!c){toast("Select a category to reset.",true);return}
+    if(S.category_budgets[c]===undefined){toast("Set a budget for this category before resetting its spending progress.");return}
+    ask("Confirm reset","Reset the counted spending for "+c+"?\n\nThis will not delete transactions or change the category’s budget limit. Transactions recorded before this reset will remain in your history but will no longer count toward this category’s current progress.","Reset",function(){
+      S.category_reset_at[c]=nowTs();saveSettings();update();
+      toast("Spending progress for "+c+" has been reset. Transaction history was preserved.");
+    });
+  });
+  $("cbRemove").addEventListener("click",function(){
+    var c=$("cbCat").value.trim();
+    if(!c||S.category_budgets[c]===undefined){toast("Select a category that has a saved budget.");return}
+    ask("Remove budget","Remove the monthly budget limit for "+c+"? Transaction history will not be affected.","Remove",function(){
+      delete S.category_budgets[c];delete S.category_reset_at[c];saveSettings();update();
+      toast("The category budget for "+c+" has been removed.");
+    });
+  });
+
+  /* Init */
+  load();checkMonthlyReset();
+  $("date").value=today();$("budgetInput").value=String(S.monthly_budget);
+  update();
+})();
+</script>
+</body>
+</html>
